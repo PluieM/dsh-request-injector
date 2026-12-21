@@ -1,6 +1,6 @@
 {
   "name": "dsh-request-injector",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "按 provider / model / host 匹配注入请求头，支持占位符运行时替换与插件页配置 UI",
   "type": "module",
   "main": "lib/index.js",
@@ -41,7 +41,7 @@
   },
   "engines": {
     "node": ">=22.19.0",
-    "dsh": ">=0.2.2-rc.1 <0.3.0-0"
+    "dsh": ">=0.2.2-rc.1 <0.4.0-0"
   },
   "keywords": [
     "dsh",

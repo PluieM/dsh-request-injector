@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.5
+
+- 适配 DSH 0.3.0-rc.4：`engines.dsh` 上界由 `<0.3.0-0` 放宽为 `<0.4.0-0`，覆盖 0.3.x 全部预发布与正式版；下界仍为 `>=0.2.2-rc.1`。旧范围在 0.3.0-rc.4 下会被宿主的 `evaluatePluginCompatibility` 判为不兼容，插件行被禁用
+- 复核 0.3.0-rc.4 宿主契约：`llm-pi-ai/request-headers` waterfall、`llm/stream` 监听、`settings.configure({ auto: false }, ctx.fiber)`、`plugins.row.config` 与 `settings.section` 槽位、`configForms` 的 `getSnapshot`/`mutate` 及 `window.__ModuleLoader__.load` 客户端注册均保持不变；`lib/` 代码无需改动
+
 ## 0.1.4
 
 - 改用标准字段 `engines.dsh` 声明兼容的 DSH 运行时范围：`>=0.2.2-rc.1 <0.3.0-0`。宿主在安装与加载前读取该字段判定兼容性，不满足时拒绝安装并提示用 `dsh plugin allow-version` 授权豁免
