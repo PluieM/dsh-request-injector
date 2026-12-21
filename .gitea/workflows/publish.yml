@@ -1,0 +1,158 @@
+# 发布流水线：推送 v* 标签（或手动触发）时校验、测试、打包，发布到 npm registry，
+# 并在 Gitea 上创建同名 Release、附带 npm pack 产出的 tarball。
+# 使用说明与 Secrets 配置见同目录 README.md。
+name: 发布
+
+on:
+  push:
+    tags: ['v*']
+  # 手动触发：在分支上触发只做校验、测试、打包（不发布）；在标签上触发走完整发布。
+  workflow_dispatch:
+
+# 创建 Release 与上传附件需要 contents: write；检出动作本身不保留令牌（persist-credentials: false）
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    name: 测试与发布
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      REF_NAME: ${{ gitea.ref_name }}
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: 安装 Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: 安装依赖
+        run: npm install --no-audit --no-fund --no-package-lock
+
+      - name: 语法检查
+        run: npm run lint
+
+      - name: 运行测试
+        run: npm test
+
+      - name: 校验标签与 package.json 版本一致
+        if: ${{ startsWith(gitea.ref, 'refs/tags/') }}
+        run: |
+          set -eu
+          version=$(node -p "require('./package.json').version")
+          if [ "v${version}" != "${REF_NAME}" ]; then
+            echo "标签 ${REF_NAME} 与 package.json 版本 v${version} 不一致，拒绝发布。" >&2
+            exit 1
+          fi
+          echo "版本校验通过：v${version}"
+
+      - name: 打包（npm pack）
+        run: |
+          set -eu
+          mkdir -p dist
+          npm pack --pack-destination dist
+          ls -l dist
+
+      - name: 发布到 npm
+        if: ${{ startsWith(gitea.ref, 'refs/tags/') }}
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          set -eu
+          if [ -z "${NODE_AUTH_TOKEN:-}" ]; then
+            echo '缺少 secrets.NPM_TOKEN：请先在 Gitea 仓库的 Actions 密钥中添加 npm 访问令牌。' >&2
+            exit 1
+          fi
+          version=$(node -p "require('./package.json').version")
+          if npm view "dsh-request-injector@${version}" version >/dev/null 2>&1; then
+            echo "npm 上已存在 dsh-request-injector@${version}，跳过发布（重跑幂等）。"
+          else
+            # 预发布版本使用 next 标签，不占用 latest
+            case "${version}" in
+              *-*) tag_args="--tag next" ;;
+              *) tag_args="" ;;
+            esac
+            # shellcheck disable=SC2086
+            npm publish --access public ${tag_args}
+          fi
+
+      - name: 创建 Gitea Release 并上传 tarball
+        if: ${{ startsWith(gitea.ref, 'refs/tags/') }}
+        env:
+          GITEA_TOKEN: ${{ secrets.GITEA_TOKEN }}
+          JOB_TOKEN: ${{ gitea.token }}
+          SERVER_URL: ${{ gitea.server_url }}
+          REPOSITORY: ${{ gitea.repository }}
+        run: |
+          set -eu
+          token="${GITEA_TOKEN:-${JOB_TOKEN:-}}"
+          if [ -z "${token}" ]; then
+            echo '缺少 GITEA_TOKEN（也未提供 gitea.token）：无法创建 Gitea Release。' >&2
+            exit 1
+          fi
+          version=${REF_NAME#v}
+          tarball=$(ls dist/*.tgz | head -n 1)
+          asset=$(basename "${tarball}")
+          # 从 CHANGELOG.md 摘出本版本的条目作为 Release 正文
+          node <<'NODE_EOF'
+          const fs = require('node:fs')
+          const tag = process.env.REF_NAME
+          const version = tag.replace(/^v/, '')
+          const lines = fs.readFileSync('CHANGELOG.md', 'utf8').split(/\r?\n/)
+          const heading = '## ' + version
+          const start = lines.findIndex((line) => line.trim() === heading)
+          let notes = ''
+          if (start !== -1) {
+            let end = lines.length
+            for (let i = start + 1; i < lines.length; i += 1) {
+              if (/^##\s/.test(lines[i])) { end = i; break }
+            }
+            notes = lines.slice(start + 1, end).join('\n').trim()
+          }
+          const body = `${notes || `发布 ${tag}`}\n\nnpm: https://www.npmjs.com/package/dsh-request-injector/v/${version}`
+          fs.writeFileSync('release.json', JSON.stringify({
+            tag_name: tag,
+            name: tag,
+            body,
+            draft: false,
+            prerelease: version.includes('-'),
+          }))
+          NODE_EOF
+          api="${SERVER_URL%/}/api/v1/repos/${REPOSITORY}"
+          auth="Authorization: token ${token}"
+          # 重跑幂等：同名 Release 已存在则复用，不重复创建
+          code=$(curl -sS -o release-response.json -w '%{http_code}' -H "${auth}" "${api}/releases/tags/${REF_NAME}")
+          if [ "${code}" = "200" ]; then
+            release_id=$(node -p "JSON.parse(require('fs').readFileSync('release-response.json','utf8')).id")
+            echo "Release ${REF_NAME} 已存在（id=${release_id}），复用。"
+          else
+            code=$(curl -sS -o release-response.json -w '%{http_code}' -X POST "${api}/releases" \
+              -H "${auth}" -H 'Content-Type: application/json' --data-binary @release.json)
+            if [ "${code}" != "201" ]; then
+              echo "创建 Release 失败（HTTP ${code}）：" >&2
+              cat release-response.json >&2
+              exit 1
+            fi
+            release_id=$(node -p "JSON.parse(require('fs').readFileSync('release-response.json','utf8')).id")
+            echo "已创建 Release ${REF_NAME}（id=${release_id}）。"
+          fi
+          # 重跑幂等：附件同名已存在则跳过上传
+          curl -sS -H "${auth}" "${api}/releases/${release_id}/assets" -o assets.json
+          if node -e "process.exit(JSON.parse(require('fs').readFileSync('assets.json','utf8')).some((a) => a.name === process.argv[1]) ? 0 : 1)" "${asset}"; then
+            echo "附件 ${asset} 已存在，跳过上传。"
+          else
+            code=$(curl -sS -o assets-response.json -w '%{http_code}' -X POST "${api}/releases/${release_id}/assets?name=${asset}" \
+              -H "${auth}" -F "attachment=@${tarball}")
+            if [ "${code}" != "201" ]; then
+              echo "上传附件失败（HTTP ${code}）：" >&2
+              cat assets-response.json >&2
+              exit 1
+            fi
+            echo "已上传附件 ${asset}。"
+          fi
