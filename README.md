@@ -124,11 +124,11 @@ test/unit               单元测试；test/integration 端到端用例
 ## 开发
 
 ```bash
-npm test     # node --test --experimental-test-isolation=none test/
+npm test     # node --test --experimental-test-isolation=none "test/**/*.test.js"
 npm run lint # 逐文件 node --check
 ```
 
-`--experimental-test-isolation=none` 让测试在主进程内运行：本机沙箱禁止为每个测试文件派生进程。
+`--experimental-test-isolation=none` 让测试在主进程内运行：本机沙箱禁止为每个测试文件派生进程。测试文件用 glob 指定（`"test/**/*.test.js"`）而不是目录名：Node 24 下目录参数会被当作单个入口解析并报 `ERR_UNSUPPORTED_DIR_IMPORT`。
 
 ## 已知限制
 

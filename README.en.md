@@ -124,11 +124,11 @@ test/unit                unit tests; test/integration holds end-to-end cases
 ## Development
 
 ```bash
-npm test     # node --test --experimental-test-isolation=none test/
+npm test     # node --test --experimental-test-isolation=none "test/**/*.test.js"
 npm run lint # node --check per file
 ```
 
-`--experimental-test-isolation=none` keeps tests in-process: the local sandbox forbids spawning one process per test file.
+`--experimental-test-isolation=none` keeps tests in-process: the local sandbox forbids spawning one process per test file. Test files are passed as a glob (`"test/**/*.test.js"`) rather than a directory: on Node 24 a directory argument is resolved as a single entry and fails with `ERR_UNSUPPORTED_DIR_IMPORT`.
 
 ## Known limitations
 

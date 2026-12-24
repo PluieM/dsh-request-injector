@@ -23,7 +23,7 @@
     "docs/images/"
   ],
   "scripts": {
-    "test": "node --test --experimental-test-isolation=none test/",
+    "test": "node --test --experimental-test-isolation=none \"test/**/*.test.js\"",
     "lint": "node --check lib/backend-fetch.js && node --check lib/backend-headers.js && node --check lib/client.js && node --check lib/context.js && node --check lib/errors.js && node --check lib/index.js && node --check lib/log.js && node --check lib/probe.js && node --check lib/rules.js && node --check lib/schema.js && node --check lib/template.js",
     "pack": "npm pack --dry-run"
   },
