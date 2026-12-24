@@ -8,14 +8,14 @@
 
 配置页（设置 → 「请求头注入」）：基本设置、规则卡片与可用变量速查表都在这一页完成。同一份配置也能从「插件管理器 → 请求头注入行详情」进入，两个入口读写同一个 namespace。
 
-<!-- 截图占位：将图片放到 docs/images/plugin-config.png -->
-![插件配置页](docs/images/plugin-config.png)
+<!-- 截图占位：将图片放到 assets/images/plugin-config.png -->
+![插件配置页](assets/images/plugin-config.png)
 
-<!-- 截图占位：将图片放到 docs/images/plugin-rule-card.png（规则展开态，含匹配条件与请求头行） -->
-![规则卡片](docs/images/plugin-rule-card.png)
+<!-- 截图占位：将图片放到 assets/images/plugin-rule-card.png（规则展开态，含匹配条件与请求头行） -->
+![规则卡片](assets/images/plugin-rule-card.png)
 
-<!-- 截图占位：将图片放到 docs/images/plugin-variables.png（可用变量速查表） -->
-![可用变量速查表](docs/images/plugin-variables.png)
+<!-- 截图占位：将图片放到 assets/images/plugin-variables.png（可用变量速查表） -->
+![可用变量速查表](assets/images/plugin-variables.png)
 
 ## 架构
 

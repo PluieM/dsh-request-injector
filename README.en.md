@@ -8,14 +8,14 @@ Typical uses: attaching a session header to a self-hosted gateway, tagging per-m
 
 The config page (Settings → "Request headers") holds the basic settings, the rule cards and the variable quick-reference card. The same configuration is also reachable from Plugin Manager → the "dsh-request-injector" row detail; both entries read and write the same namespace.
 
-<!-- screenshot slot: place the image at docs/images/plugin-config.png -->
-![Plugin config page](docs/images/plugin-config.png)
+<!-- screenshot slot: place the image at assets/images/plugin-config.png -->
+![Plugin config page](assets/images/plugin-config.png)
 
-<!-- screenshot slot: place the image at docs/images/plugin-rule-card.png (expanded rule, match fields and header rows) -->
-![Rule card](docs/images/plugin-rule-card.png)
+<!-- screenshot slot: place the image at assets/images/plugin-rule-card.png (expanded rule, match fields and header rows) -->
+![Rule card](assets/images/plugin-rule-card.png)
 
-<!-- screenshot slot: place the image at docs/images/plugin-variables.png (available variables table) -->
-![Available variables](docs/images/plugin-variables.png)
+<!-- screenshot slot: place the image at assets/images/plugin-variables.png (available variables table) -->
+![Available variables](assets/images/plugin-variables.png)
 
 ## Architecture
 
