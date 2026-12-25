@@ -1,6 +1,6 @@
 {
   "name": "dsh-request-injector",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "description": "按 provider / model / host 匹配注入请求头，支持占位符运行时替换与插件页配置 UI",
   "type": "module",
   "main": "lib/index.js",
@@ -20,7 +20,7 @@
     "README.en.md",
     "CHANGELOG.md",
     "LICENSE",
-    "docs/images/"
+    "assets/images/"
   ],
   "scripts": {
     "test": "node --test --experimental-test-isolation=none \"test/**/*.test.js\"",

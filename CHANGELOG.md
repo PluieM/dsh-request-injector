@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.6
+
+- 修复 npm 包内截图缺失：`package.json` 的 `files` 由已不存在的 `docs/images/` 改为 `assets/images/`，发布包现包含双语 README 引用的三张截图与说明，npm 页面不再破图。此项是 0.1.5 发布内容的补正（0.1.5 已在 npm 发布，不改写已发布版本）
+
 ## 0.1.5
 
 - 适配 DSH 0.3.0-rc.4：`engines.dsh` 上界由 `<0.3.0-0` 放宽为 `<0.4.0-0`，覆盖 0.3.x 全部预发布与正式版；下界仍为 `>=0.2.2-rc.1`。旧范围在 0.3.0-rc.4 下会被宿主的 `evaluatePluginCompatibility` 判为不兼容，插件行被禁用
