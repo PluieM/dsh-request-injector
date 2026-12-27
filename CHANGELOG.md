@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.7
+
+- 适配 DSH 0.4.0-rc.1（桌面版当前版本）：`engines.dsh` 上界由 `<0.4.0-0` 放宽为 `<0.5.0-0`，覆盖 0.4.x 全部预发布与正式版；下界仍为 `>=0.2.2-rc.1`。旧范围在 0.4.0-rc.1 下会被宿主的 `evaluatePluginCompatibility` 判为不兼容，导致插件行被禁用
+- 复核 0.4.0-rc.1 宿主契约：`llm-pi-ai/request-headers` waterfall、`llm/stream` 监听、`settings.configure({ auto: false }, ctx.fiber)`、`plugins.row.config` 与 `settings.section` 槽位、`configForms` 的 `getSnapshot`/`mutate`、`locale.register`/`bind`、`ctx.on`/`get`/`inject` 及 `window.__ModuleLoader__.load` 客户端注册均保持兼容；`lib/` 代码无需改动
+
 ## 0.1.6
 
 - 修复 npm 包内截图缺失：`package.json` 的 `files` 由已不存在的 `docs/images/` 改为 `assets/images/`，发布包现包含双语 README 引用的三张截图与说明，npm 页面不再破图。此项是 0.1.5 发布内容的补正（0.1.5 已在 npm 发布，不改写已发布版本）
